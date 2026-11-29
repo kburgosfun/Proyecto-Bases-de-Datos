@@ -1,0 +1,196 @@
+/* ===========================================================
+   GastroStock - Sistema de Inventario + POS
+   Paleta profesional tipo dashboard (azul grafito + acentos)
+   =========================================================== */
+:root {
+  --azul-900: #0f172a;   /* fondo sidebar */
+  --azul-800: #1e293b;
+  --azul-700: #334155;
+  --azul-600: #475569;
+  --primario: #2563eb;   /* acento principal */
+  --primario-600: #1d4ed8;
+  --primario-50: #eff6ff;
+  --exito: #16a34a;
+  --exito-50: #f0fdf4;
+  --alerta: #dc2626;
+  --alerta-50: #fef2f2;
+  --warn: #d97706;
+  --warn-50: #fffbeb;
+  --gris-50: #f8fafc;
+  --gris-100: #f1f5f9;
+  --gris-200: #e2e8f0;
+  --gris-300: #cbd5e1;
+  --gris-500: #64748b;
+  --gris-700: #334155;
+  --gris-900: #0f172a;
+  --texto: #1e293b;
+  --radio: 12px;
+  --sombra: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06);
+  --sombra-md: 0 4px 12px rgba(15,23,42,.10);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+  background: var(--gris-100);
+  color: var(--texto);
+  font-size: 14px;
+}
+h1, h2, h3 { margin: 0 0 .5rem; color: var(--gris-900); }
+a { color: inherit; text-decoration: none; }
+
+/* ----------------- Layout general ----------------- */
+.app-layout { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: 248px;
+  background: linear-gradient(180deg, var(--azul-900), var(--azul-800));
+  color: #cbd5e1;
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: .6rem; padding: .25rem .25rem 1.25rem; }
+.brand .brand-name { font-size: 1.25rem; font-weight: 700; color: #fff; line-height: 1; }
+.brand .brand-sub { font-size: .7rem; color: #94a3b8; letter-spacing: .08em; text-transform: uppercase; }
+
+.user-chip {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: var(--radio);
+  padding: .7rem .8rem;
+  margin-bottom: 1rem;
+}
+.user-chip .avatar {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: var(--primario); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; margin-right: .5rem;
+}
+.user-chip .nombre { color: #fff; font-weight: 600; font-size: .85rem; }
+.user-chip .rol { color: #94a3b8; font-size: .72rem; }
+
+.nav { display: flex; flex-direction: column; gap: .15rem; flex: 1; }
+.nav a {
+  display: flex; align-items: center; gap: .7rem;
+  padding: .6rem .7rem; border-radius: 10px;
+  color: #cbd5e1; font-weight: 500; transition: background .15s, color .15s;
+}
+.nav a svg { width: 18px; height: 18px; flex-shrink: 0; }
+.nav a:hover { background: rgba(255,255,255,.06); color: #fff; }
+.nav a.active { background: var(--primario); color: #fff; box-shadow: var(--sombra-md); }
+
+.btn-logout {
+  margin-top: auto; background: rgba(255,255,255,.06);
+  color: #e2e8f0; border: 1px solid rgba(255,255,255,.1);
+}
+.btn-logout:hover { background: rgba(255,255,255,.12); }
+
+.content { flex: 1; min-width: 0; }
+.topbar {
+  background: #fff; border-bottom: 1px solid var(--gris-200);
+  padding: 1rem 1.75rem; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 5;
+}
+.topbar h2 { margin: 0; font-size: 1.15rem; }
+.topbar .fecha { color: var(--gris-500); font-size: .82rem; }
+.page { padding: 1.75rem; }
+
+/* ----------------- Tarjetas y métricas ----------------- */
+.card {
+  background: #fff; border: 1px solid var(--gris-200);
+  border-radius: var(--radio); padding: 1.1rem 1.25rem;
+  box-shadow: var(--sombra); margin-bottom: 1.25rem;
+}
+.card h3 { font-size: 1rem; display: flex; align-items: center; gap: .5rem; }
+.grid-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.metric {
+  background: #fff; border: 1px solid var(--gris-200); border-radius: var(--radio);
+  padding: 1.1rem 1.25rem; box-shadow: var(--sombra);
+  display: flex; align-items: center; gap: .9rem;
+}
+.metric .icono {
+  width: 44px; height: 44px; border-radius: 10px;
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.metric .icono svg { width: 22px; height: 22px; }
+.metric .valor { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.metric .etiqueta { color: var(--gris-500); font-size: .8rem; }
+.ic-azul { background: var(--primario-50); color: var(--primario); }
+.ic-verde { background: var(--exito-50); color: var(--exito); }
+.ic-rojo { background: var(--alerta-50); color: var(--alerta); }
+.ic-ambar { background: var(--warn-50); color: var(--warn); }
+
+/* ----------------- Tablas ----------------- */
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  text-align: left; padding: .6rem .75rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--gris-500); background: var(--gris-50);
+  border-bottom: 1px solid var(--gris-200);
+}
+tbody td { padding: .6rem .75rem; border-bottom: 1px solid var(--gris-100); }
+tbody tr:hover { background: var(--gris-50); }
+tr.alerta td { background: var(--alerta-50); }
+
+/* ----------------- Formularios y botones ----------------- */
+label { font-size: .82rem; color: var(--gris-700); font-weight: 500; }
+input, select {
+  padding: .5rem .65rem; border: 1px solid var(--gris-300); border-radius: 8px;
+  font-size: .88rem; background: #fff; color: var(--texto);
+}
+input:focus, select:focus { outline: 2px solid var(--primario-50); border-color: var(--primario); }
+button {
+  cursor: pointer; background: var(--primario); color: #fff; border: 0;
+  padding: .55rem 1rem; border-radius: 8px; font-size: .88rem; font-weight: 600;
+  transition: background .15s, transform .05s;
+}
+button:hover { background: var(--primario-600); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.secundario { background: var(--gris-100); color: var(--gris-700); border: 1px solid var(--gris-200); }
+button.secundario:hover { background: var(--gris-200); }
+button.exito { background: var(--exito); }
+button.exito:hover { background: #15803d; }
+
+.row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+.error { color: var(--alerta); background: var(--alerta-50); padding: .5rem .75rem; border-radius: 8px; border: 1px solid #fecaca; }
+
+/* ----------------- Badges / chips ----------------- */
+.badge { padding: .15rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; }
+.badge-rojo { background: var(--alerta-50); color: var(--alerta); border: 1px solid #fecaca; }
+.badge-verde { background: var(--exito-50); color: var(--exito); border: 1px solid #bbf7d0; }
+
+/* ----------------- Login ----------------- */
+.login-wrap { min-height: 100vh; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--azul-900), var(--azul-800) 60%, var(--primario-600)); padding: 1rem; }
+.login-card { background: #fff; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,.3);
+  width: 100%; max-width: 380px; padding: 2rem; }
+.login-card .brand { justify-content: center; padding-bottom: 1rem; }
+.login-card .brand .brand-name { color: var(--gris-900); }
+.login-card .brand .brand-sub { color: var(--gris-500); }
+.login-card label { display: block; margin: .9rem 0 .3rem; }
+.login-card input { width: 100%; }
+.login-card button { width: 100%; margin-top: 1.25rem; padding: .7rem; }
+.login-demo { margin-top: 1.25rem; font-size: .76rem; color: var(--gris-500); background: var(--gris-50);
+  border-radius: 8px; padding: .6rem .75rem; line-height: 1.6; }
+
+/* ----------------- POS ----------------- */
+.pos-grid { display: grid; grid-template-columns: 1fr 380px; gap: 1.25rem; align-items: start; }
+.producto-btn {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .25rem;
+  background: #fff; border: 1px solid var(--gris-200); border-radius: 10px;
+  padding: .8rem; color: var(--texto); width: 100%; text-align: left;
+}
+.producto-btn:hover { border-color: var(--primario); background: var(--primario-50); }
+.producto-btn .emoji { font-size: 1.6rem; }
+.producto-btn .nom { font-weight: 600; font-size: .85rem; }
+.producto-btn .precio { color: var(--primario); font-weight: 700; }
+.grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .7rem; }
+.ticket-ok { background: var(--exito-50); border: 1px solid #bbf7d0; color: #15803d; border-radius: 10px; padding: .8rem; margin-top: .8rem; }
+.totales p { display: flex; justify-content: space-between; margin: .3rem 0; }
+.totales .total-final { font-size: 1.15rem; font-weight: 700; border-top: 1px solid var(--gris-200); padding-top: .5rem; margin-top: .5rem; }
+@media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr; } }

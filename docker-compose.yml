@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: inventario_pos_db
+    restart: unless-stopped
+    # Fuerza utf8mb4 en el servidor (evita mojibake al cargar el seed).
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inventario_pos
+    ports:
+      # 3307 en el host para no chocar con un MySQL local en 3306
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+
+      # Los scripts se ejecutan en orden alfabetico al inicializar la BD vacia
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: inventario_pos_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3001
+      JWT_SECRET: dev-secret-cambiar-en-produccion
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: inventario_pos
+    ports:
+      - "3001:3001"
+
+  frontend:
+    build: ./frontend
+    container_name: inventario_pos_frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      # Dentro de la red de Docker el backend es accesible por su nombre de servicio
+      BACKEND_URL: http://backend:3001
+    ports:
+      - "5173:5173"
+
+volumes:
+  mysql-data:

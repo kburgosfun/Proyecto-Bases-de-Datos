@@ -1,0 +1,16 @@
+# Dependencias
+node_modules/
+
+# Entorno
+.env
+
+# Datos de MySQL (volumen docker)
+mysql-data/
+
+# Logs y temporales
+*.log
+npm-debug.log*
+
+# Build del frontend
+frontend/dist/
+frontend/build/
