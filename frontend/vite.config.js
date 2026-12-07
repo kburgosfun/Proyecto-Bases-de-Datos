@@ -11,6 +11,9 @@ export default defineConfig({
   server: {
     host: true,        // escucha en 0.0.0.0 para ser accesible desde fuera del contenedor
     port: 5173,
+    // Permite servir la app a través de túneles públicos (p. ej. Cloudflare)
+    // para compartir una URL temporal con otras personas.
+    allowedHosts: ['.trycloudflare.com', '.loca.lt', '.ngrok-free.app'],
     proxy: { '/api': backendUrl },
   },
   test: {
