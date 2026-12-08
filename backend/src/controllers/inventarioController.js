@@ -102,8 +102,37 @@ async function registrarAjuste(req, res) {
 async function inventarioActual(req, res) {
   res.json(await db.query(`SELECT * FROM v_inventario_actual ORDER BY necesita_reposicion DESC, nombre`));
 }
+// Kardex paginado y con filtros, resueltos en SQL (LIMIT/OFFSET, LIKE, WHERE).
+// Parámetros: ?buscar=&tipo=&pagina=&porPagina=
 async function kardex(req, res) {
-  res.json(await db.query(`SELECT * FROM v_kardex`));
+  const { buscar, tipo } = req.query;
+  const pagina = Math.max(1, Number(req.query.pagina) || 1);
+  const porPagina = Math.min(100, Math.max(5, Number(req.query.porPagina) || 15));
+  const offset = (pagina - 1) * porPagina;
+
+  const filtros = [];
+  const params = [];
+  if (buscar) { filtros.push('(i.nombre LIKE ? OR u.nombre LIKE ? OR m.motivo LIKE ?)');
+    const like = `%${buscar}%`; params.push(like, like, like); }
+  if (tipo && ['ENTRADA', 'SALIDA', 'AJUSTE'].includes(tipo)) { filtros.push('m.tipo = ?'); params.push(tipo); }
+  const where = filtros.length ? 'WHERE ' + filtros.join(' AND ') : '';
+
+  const sqlBase =
+    `FROM movimiento_inventario m
+       JOIN insumo i ON i.id_insumo = m.id_insumo
+       JOIN usuario u ON u.id_usuario = m.id_usuario
+     ${where}`;
+
+  const [[{ total }]] = [await db.query(`SELECT COUNT(*) AS total ${sqlBase}`, params)];
+  const filas = await db.query(
+    `SELECT m.id_movimiento, i.nombre AS insumo, m.tipo, m.signo, m.cantidad,
+            m.stock_resultante, u.nombre AS usuario, m.fecha, m.motivo
+       ${sqlBase}
+      ORDER BY m.fecha DESC, m.id_movimiento DESC
+      LIMIT ? OFFSET ?`,
+    [...params, porPagina, offset]);
+
+  res.json({ filas, total, pagina, porPagina, totalPaginas: Math.ceil(total / porPagina) });
 }
 
 module.exports = {

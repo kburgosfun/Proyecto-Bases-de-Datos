@@ -39,7 +39,8 @@ describe('API de Inventario', () => {
       .body.find((i) => i.id_insumo === ins.id_insumo);
     expect(Number(despues.stock_actual)).toBe(antes + 100);
     const kardex = (await request(app).get('/api/kardex').set(auth(tokenGerente))).body;
-    expect(kardex.some((m) => m.tipo === 'ENTRADA')).toBe(true);
+    // el kardex ahora es paginado: { filas, total, ... }
+    expect(kardex.filas.some((m) => m.tipo === 'ENTRADA')).toBe(true);
   });
 
   it('ajuste negativo baja el stock', async () => {

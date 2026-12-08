@@ -12,6 +12,8 @@ describe('Inventario: resaltado de reposición', () => {
         { id_insumo: 1, nombre: 'Harina', categoria: 'Abarrotes', unidad: 'g', stock_actual: 2, stock_minimo: 10, necesita_reposicion: 1 },
         { id_insumo: 2, nombre: 'Arroz', categoria: 'Abarrotes', unidad: 'g', stock_actual: 50, stock_minimo: 10, necesita_reposicion: 0 },
       ]);
+      // El kardex ahora es paginado: { filas, total, pagina, totalPaginas }
+      if (path.startsWith('/kardex')) return Promise.resolve({ filas: [], total: 0, pagina: 1, totalPaginas: 1 });
       return Promise.resolve([]);
     });
     render(<Inventario />);

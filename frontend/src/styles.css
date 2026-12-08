@@ -1,39 +1,47 @@
 /* ===========================================================
    GastroStock - Sistema de Inventario + POS
-   Paleta profesional tipo dashboard (azul grafito + acentos)
+   Paleta CÁLIDA de restaurante: terracota + ámbar + crema
+   (los nombres de variable se conservan para no romper el resto del CSS)
    =========================================================== */
 :root {
-  --azul-900: #0f172a;   /* fondo sidebar */
-  --azul-800: #1e293b;
-  --azul-700: #334155;
-  --azul-600: #475569;
-  --primario: #2563eb;   /* acento principal */
-  --primario-600: #1d4ed8;
-  --primario-50: #eff6ff;
-  --exito: #16a34a;
-  --exito-50: #f0fdf4;
-  --alerta: #dc2626;
-  --alerta-50: #fef2f2;
-  --warn: #d97706;
-  --warn-50: #fffbeb;
-  --gris-50: #f8fafc;
-  --gris-100: #f1f5f9;
-  --gris-200: #e2e8f0;
-  --gris-300: #cbd5e1;
-  --gris-500: #64748b;
-  --gris-700: #334155;
-  --gris-900: #0f172a;
-  --texto: #1e293b;
+  /* "azul-*" ahora son marrones cálidos del sidebar */
+  --azul-900: #3a2318;   /* marrón café oscuro (fondo sidebar) */
+  --azul-800: #4e3121;
+  --azul-700: #6b4430;
+  --azul-600: #8a5a3e;
+
+  /* primario = terracota */
+  --primario: #c2410c;       /* terracota intenso */
+  --primario-600: #9a3412;   /* terracota oscuro (hover) */
+  --primario-50: #fdf0e8;    /* terracota muy claro (fondos suaves) */
+
+  --exito: #4d7c3a;          /* verde oliva */
+  --exito-50: #f1f7ec;
+  --alerta: #b91c1c;         /* rojo cálido */
+  --alerta-50: #fdecea;
+  --warn: #b45309;           /* ámbar/dorado tostado */
+  --warn-50: #fdf6e3;
+  --dorado: #d9a441;         /* acento dorado */
+
+  /* neutros en tonos crema/arena (antes grises fríos) */
+  --gris-50: #fbf7f1;        /* crema muy claro (fondo general) */
+  --gris-100: #f5eee3;       /* crema */
+  --gris-200: #e9ddcb;       /* arena */
+  --gris-300: #d8c7ad;
+  --gris-500: #8a7a66;       /* texto secundario cálido */
+  --gris-700: #5c4a38;
+  --gris-900: #3a2a1c;       /* texto principal (marrón casi negro) */
+  --texto: #3a2a1c;
   --radio: 12px;
-  --sombra: 0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06);
-  --sombra-md: 0 4px 12px rgba(15,23,42,.10);
+  --sombra: 0 1px 3px rgba(74,49,33,.10), 0 1px 2px rgba(74,49,33,.06);
+  --sombra-md: 0 6px 18px rgba(74,49,33,.14);
 }
 
 * { box-sizing: border-box; }
 body {
   margin: 0;
   font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
-  background: var(--gris-100);
+  background: var(--gris-50);
   color: var(--texto);
   font-size: 14px;
 }
@@ -120,21 +128,41 @@ a { color: inherit; text-decoration: none; }
 .metric .icono svg { width: 22px; height: 22px; }
 .metric .valor { font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
 .metric .etiqueta { color: var(--gris-500); font-size: .8rem; }
-.ic-azul { background: var(--primario-50); color: var(--primario); }
-.ic-verde { background: var(--exito-50); color: var(--exito); }
-.ic-rojo { background: var(--alerta-50); color: var(--alerta); }
-.ic-ambar { background: var(--warn-50); color: var(--warn); }
+.ic-azul { background: var(--primario-50); color: var(--primario); }   /* terracota */
+.ic-verde { background: var(--exito-50); color: var(--exito); }        /* oliva */
+.ic-rojo { background: var(--alerta-50); color: var(--alerta); }       /* rojo */
+.ic-ambar { background: var(--warn-50); color: var(--warn); }          /* ámbar */
+.metric { border-top: 3px solid var(--dorado); }                      /* detalle dorado */
 
 /* ----------------- Tablas ----------------- */
 table { width: 100%; border-collapse: collapse; }
 thead th {
-  text-align: left; padding: .6rem .75rem; font-size: .72rem; text-transform: uppercase;
-  letter-spacing: .04em; color: var(--gris-500); background: var(--gris-50);
-  border-bottom: 1px solid var(--gris-200);
+  text-align: left; padding: .65rem .8rem; font-size: .72rem; text-transform: uppercase;
+  letter-spacing: .04em; color: var(--primario-600); font-weight: 700;
+  background: var(--primario-50);
+  border-bottom: 2px solid var(--primario);
 }
-tbody td { padding: .6rem .75rem; border-bottom: 1px solid var(--gris-100); }
-tbody tr:hover { background: var(--gris-50); }
+tbody td { padding: .6rem .8rem; border-bottom: 1px solid var(--gris-200); }
+/* zebra: filas alternadas para leer mejor tablas largas */
+tbody tr:nth-child(even) { background: var(--gris-50); }
+tbody tr:hover { background: var(--primario-50); }
 tr.alerta td { background: var(--alerta-50); }
+
+/* columnas de dinero: alineadas a la derecha y resaltadas */
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.dinero { text-align: right; font-weight: 600; color: var(--gris-900); font-variant-numeric: tabular-nums; }
+
+/* filas del kardex coloreadas por tipo de movimiento */
+tr.mov-entrada td:first-child { box-shadow: inset 3px 0 0 var(--exito); }
+tr.mov-salida  td:first-child { box-shadow: inset 3px 0 0 var(--alerta); }
+tr.mov-ajuste  td:first-child { box-shadow: inset 3px 0 0 var(--warn); }
+
+/* chip de tipo de movimiento con color */
+.tipo-chip { display: inline-flex; align-items: center; gap: .3rem; padding: .12rem .5rem;
+  border-radius: 999px; font-size: .72rem; font-weight: 600; }
+.tipo-entrada { background: var(--exito-50); color: var(--exito); }
+.tipo-salida  { background: var(--alerta-50); color: var(--alerta); }
+.tipo-ajuste  { background: var(--warn-50); color: var(--warn); }
 
 /* ----------------- Formularios y botones ----------------- */
 label { font-size: .82rem; color: var(--gris-700); font-weight: 500; }
@@ -160,9 +188,12 @@ button.exito:hover { background: #15803d; }
 .error { color: var(--alerta); background: var(--alerta-50); padding: .5rem .75rem; border-radius: 8px; border: 1px solid #fecaca; }
 
 /* ----------------- Badges / chips ----------------- */
-.badge { padding: .15rem .55rem; border-radius: 999px; font-size: .72rem; font-weight: 600; }
-.badge-rojo { background: var(--alerta-50); color: var(--alerta); border: 1px solid #fecaca; }
-.badge-verde { background: var(--exito-50); color: var(--exito); border: 1px solid #bbf7d0; }
+.badge { display: inline-flex; align-items: center; gap: .35rem;
+  padding: .18rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 700; }
+.badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge-rojo  { background: var(--alerta-50); color: var(--alerta); }
+.badge-verde { background: var(--exito-50);  color: var(--exito); }
+.badge-ambar { background: var(--warn-50);   color: var(--warn); }
 
 /* ----------------- Login ----------------- */
 .login-wrap { min-height: 100vh; display: grid; place-items: center;
@@ -194,3 +225,43 @@ button.exito:hover { background: #15803d; }
 .totales p { display: flex; justify-content: space-between; margin: .3rem 0; }
 .totales .total-final { font-size: 1.15rem; font-weight: 700; border-top: 1px solid var(--gris-200); padding-top: .5rem; margin-top: .5rem; }
 @media (max-width: 900px) { .pos-grid { grid-template-columns: 1fr; } }
+
+/* ----------------- Paginador ----------------- */
+.paginador {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: .9rem; padding-top: .75rem; border-top: 1px solid var(--gris-100);
+  font-size: .82rem; color: var(--gris-500); flex-wrap: wrap; gap: .5rem;
+}
+.paginador button { padding: .35rem .7rem; font-size: .8rem; }
+
+/* ----------------- Menú del restaurante ----------------- */
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.1rem; }
+.menu-item {
+  border: 1px solid var(--gris-200); border-radius: var(--radio); overflow: hidden;
+  background: #fff; transition: box-shadow .15s, transform .1s;
+}
+.menu-item:hover { box-shadow: var(--sombra-md); transform: translateY(-2px); }
+.menu-item.agotado { opacity: .6; }
+.menu-img { position: relative; aspect-ratio: 4 / 3; background: var(--gris-100); overflow: hidden; }
+.menu-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.menu-img-ph { width: 100%; height: 100%; display: grid; place-items: center; font-size: 3rem; }
+.menu-tag {
+  position: absolute; top: .5rem; right: .5rem; background: var(--alerta); color: #fff;
+  font-size: .7rem; padding: .15rem .5rem; border-radius: 999px;
+}
+.menu-info { padding: .8rem .9rem; }
+.menu-nom { font-weight: 700; color: var(--gris-900); }
+.menu-desc { font-size: .8rem; color: var(--gris-500); margin: .25rem 0 .5rem; min-height: 2.4em; }
+.menu-precio { font-weight: 700; color: var(--primario); font-size: 1.05rem; }
+
+/* ----------------- Chips de rango (filtros de gráficas) ----------------- */
+.chips-rango { display: flex; gap: .35rem; flex-wrap: wrap; }
+.chip {
+  background: var(--gris-100); color: var(--gris-700); border: 1px solid var(--gris-200);
+  padding: .3rem .7rem; border-radius: 999px; font-size: .78rem; font-weight: 600;
+}
+.chip:hover { background: var(--gris-200); }
+.chip.activo { background: var(--primario); color: #fff; border-color: var(--primario); }
+
+/* Realces cálidos en tarjetas de métricas: variedad de color por tarjeta */
+.card h3 { color: var(--primario-600); }

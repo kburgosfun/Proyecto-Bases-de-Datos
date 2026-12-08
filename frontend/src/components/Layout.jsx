@@ -10,8 +10,10 @@ const MENU = [
   { to: '/dashboard', label: 'Panel', Icon: IconDashboard, roles: [ROLES.ADMIN, ROLES.GERENTE, ROLES.CAJERO] },
   { to: '/inventario', label: 'Inventario', Icon: IconInventario, roles: [ROLES.ADMIN, ROLES.GERENTE] },
   { to: '/productos', label: 'Productos y Recetas', Icon: IconProductos, roles: [ROLES.ADMIN, ROLES.GERENTE] },
+  { to: '/menu', label: 'Menú', Icon: IconProductos, roles: [ROLES.ADMIN, ROLES.GERENTE, ROLES.CAJERO] },
   { to: '/pos', label: 'Punto de Venta', Icon: IconPos, roles: [ROLES.ADMIN, ROLES.CAJERO] },
   { to: '/reportes', label: 'Reportes', Icon: IconReportes, roles: [ROLES.ADMIN, ROLES.GERENTE, ROLES.CAJERO] },
+  { to: '/rentabilidad', label: 'Rentabilidad', Icon: IconReportes, roles: [ROLES.ADMIN, ROLES.GERENTE] },
   { to: '/usuarios', label: 'Usuarios', Icon: IconUsuarios, roles: [ROLES.ADMIN] },
 ];
 
@@ -20,7 +22,9 @@ const TITULOS = {
   '/inventario': 'Gestión de inventario',
   '/productos': 'Productos y recetas',
   '/pos': 'Punto de venta',
-  '/reportes': 'Reportes',
+  '/menu': 'Menú del restaurante',
+  '/reportes': 'Reportes y análisis',
+  '/rentabilidad': 'Rentabilidad por producto',
   '/usuarios': 'Administración de usuarios',
 };
 

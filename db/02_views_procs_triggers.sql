@@ -184,6 +184,48 @@ BEGIN
   COMMIT;
 END$$
 
+-- =====================================================================
+-- PROCEDIMIENTO: sp_anular_venta
+-- Transaccional. Marca una venta como ANULADA y DEVUELVE al inventario los
+-- insumos que había consumido, generando movimientos de ENTRADA inversos.
+-- Demuestra: procedimiento con validación de estado y reversa de inventario.
+-- =====================================================================
+
+CREATE PROCEDURE sp_anular_venta(
+  IN p_id_venta   INT,
+  IN p_id_usuario INT
+)
+BEGIN
+  DECLARE v_estado VARCHAR(20);
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+    SELECT estado INTO v_estado FROM venta WHERE id_venta = p_id_venta FOR UPDATE;
+
+    IF v_estado IS NULL THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La venta no existe';
+    END IF;
+    IF v_estado = 'ANULADA' THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'La venta ya estaba anulada';
+    END IF;
+
+    -- Devuelve al stock los insumos que consumió la venta (ENTRADA inversa).
+    INSERT INTO movimiento_inventario (id_insumo, tipo, cantidad, id_usuario, id_venta, motivo)
+    SELECT m.id_insumo, 'ENTRADA', m.cantidad, p_id_usuario, p_id_venta, 'Anulación de venta'
+      FROM movimiento_inventario m
+     WHERE m.id_venta = p_id_venta AND m.tipo = 'SALIDA';
+
+    UPDATE venta SET estado = 'ANULADA' WHERE id_venta = p_id_venta;
+
+  COMMIT;
+END$$
+
 DELIMITER ;
 
 -- =====================================================================

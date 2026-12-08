@@ -40,17 +40,19 @@ INSERT INTO categoria_insumo (id_categoria, nombre) VALUES
   (5, 'Bebidas');
 
 -- Insumos (stock_actual, stock_minimo en la unidad indicada)
+-- costo_unitario en pesos colombianos por unidad base (gramo, ml o unidad),
+-- con valores realistas de mercado para que los márgenes sean creíbles.
 INSERT INTO insumo (id_insumo, nombre, id_categoria, id_unidad, stock_actual, stock_minimo, costo_unitario) VALUES
-  (1, 'Harina de trigo',    1, 1, 20000, 5000, 0.004),
-  (2, 'Arroz',              1, 1, 15000, 4000, 0.003),
-  (3, 'Queso mozzarella',   2, 1, 8000,  2000, 0.030),
-  (4, 'Leche',              2, 2, 12000, 3000, 0.002),
-  (5, 'Carne de res molida',3, 1, 10000, 2500, 0.045),
-  (6, 'Pechuga de pollo',   3, 1, 9000,  2500, 0.038),
-  (7, 'Tomate',             4, 1, 6000,  1500, 0.006),
-  (8, 'Lechuga',            4, 3, 40,    10,   0.800),
-  (9, 'Gaseosa (lata)',     5, 3, 120,   30,   1.200),
-  (10,'Aceite',             1, 2, 10000, 2000, 0.005);
+  (1, 'Harina de trigo',    1, 1, 20000, 5000, 3.00),   -- ~$3.000/kg
+  (2, 'Arroz',              1, 1, 15000, 4000, 4.00),   -- ~$4.000/kg
+  (3, 'Queso mozzarella',   2, 1, 8000,  2000, 22.00),  -- ~$22.000/kg
+  (4, 'Leche',              2, 2, 12000, 3000, 3.50),   -- ~$3.500/litro
+  (5, 'Carne de res molida',3, 1, 10000, 2500, 28.00),  -- ~$28.000/kg
+  (6, 'Pechuga de pollo',   3, 1, 9000,  2500, 18.00),  -- ~$18.000/kg
+  (7, 'Tomate',             4, 1, 6000,  1500, 4.50),   -- ~$4.500/kg
+  (8, 'Lechuga',            4, 3, 40,    10,   1800.00),-- ~$1.800/unidad
+  (9, 'Gaseosa (lata)',     5, 3, 120,   30,   1800.00),-- ~$1.800/lata
+  (10,'Aceite',             1, 2, 10000, 2000, 9.00);   -- ~$9.000/litro
 
 -- Proveedores
 INSERT INTO proveedor (id_proveedor, nombre, telefono) VALUES
@@ -73,14 +75,14 @@ INSERT INTO categoria_producto (id_categoria, nombre) VALUES
   (2, 'Entradas'),
   (3, 'Bebidas');
 
--- Productos del menú
-INSERT INTO producto (id_producto, nombre, id_categoria, precio_venta, disponible) VALUES
-  (1, 'Pizza Margarita',      1, 25000, TRUE),
-  (2, 'Hamburguesa Clásica',  1, 18000, TRUE),
-  (3, 'Pollo a la plancha',   1, 22000, TRUE),
-  (4, 'Ensalada César',       2, 14000, TRUE),
-  (5, 'Arroz con pollo',      1, 16000, TRUE),
-  (6, 'Gaseosa',              3, 4000,  TRUE);
+-- Productos del menú (con descripción e imagen)
+INSERT INTO producto (id_producto, nombre, id_categoria, precio_venta, disponible, descripcion, imagen_url) VALUES
+  (1, 'Pizza Margarita',      1, 25000, TRUE, 'Masa artesanal, salsa de tomate, mozzarella y albahaca fresca.', '/platos/pizza-margarita.png'),
+  (2, 'Hamburguesa Clásica',  1, 18000, TRUE, 'Carne de res, pan con sésamo, queso, tomate y lechuga.',        '/platos/hamburguesa-clasica.png'),
+  (3, 'Pollo a la plancha',   1, 22000, TRUE, 'Pechuga de pollo a la parrilla con verduras salteadas.',         '/platos/pollo-plancha.png'),
+  (4, 'Ensalada César',       2, 14000, TRUE, 'Lechuga fresca, pollo a la parrilla, queso y aderezo César.',    '/platos/ensalada-cesar.png'),
+  (5, 'Arroz con pollo',      1, 16000, TRUE, 'Arroz especiado con pollo y verduras.',                          '/platos/arroz-con-pollo.png'),
+  (6, 'Gaseosa',              3, 4000,  TRUE, 'Refresco de cola bien frío.',                                    '/platos/gaseosa.png');
 
 -- Recetas (una por producto)
 INSERT INTO receta (id_receta, id_producto) VALUES
@@ -105,3 +107,47 @@ INSERT INTO receta_detalle (id_receta, id_insumo, cantidad) VALUES
 -- Gaseosa: 1 lata
 INSERT INTO receta_detalle (id_receta, id_insumo, cantidad) VALUES
   (6, 9, 1);
+
+-- =====================================================================
+-- Ventas históricas de ejemplo (para poblar reportes y gráficas).
+-- Nota didáctica: estas ventas se insertan como registros históricos con
+-- fechas pasadas para tener datos en los reportes. No generan movimientos
+-- de inventario (el stock inicial de los insumos ya está fijado arriba);
+-- las ventas NUEVAS hechas desde la aplicación sí descuentan insumos vía
+-- el procedimiento sp_registrar_venta y los triggers.
+-- Montos calculados con IVA 19%: total = (subtotal - descuento) * 1.19
+-- =====================================================================
+
+-- Cabeceras de venta repartidas en los últimos días (id_usuario 3 = cajero).
+INSERT INTO venta (id_usuario, id_mesa, id_cliente, fecha, subtotal, descuento, iva, total, estado) VALUES
+  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 12 DAY), 25000, 0,    4750.00, 29750.00, 'REGISTRADA'),
+  (3, 2, NULL, DATE_SUB(NOW(), INTERVAL 12 DAY), 22000, 0,    4180.00, 26180.00, 'REGISTRADA'),
+  (3, 3, NULL, DATE_SUB(NOW(), INTERVAL 10 DAY), 36000, 2000, 6460.00, 40460.00, 'REGISTRADA'),
+  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 9  DAY), 18000, 0,    3420.00, 21420.00, 'REGISTRADA'),
+  (3, 4, NULL, DATE_SUB(NOW(), INTERVAL 8  DAY), 50000, 5000, 8550.00, 53550.00, 'REGISTRADA'),
+  (3, 2, NULL, DATE_SUB(NOW(), INTERVAL 7  DAY), 14000, 0,    2660.00, 16660.00, 'REGISTRADA'),
+  (3, 5, NULL, DATE_SUB(NOW(), INTERVAL 6  DAY), 8000,  0,    1520.00, 9520.00,  'REGISTRADA'),
+  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 5  DAY), 41000, 0,    7790.00, 48790.00, 'REGISTRADA'),
+  (3, 3, NULL, DATE_SUB(NOW(), INTERVAL 4  DAY), 22000, 0,    4180.00, 26180.00, 'REGISTRADA'),
+  (3, 2, NULL, DATE_SUB(NOW(), INTERVAL 3  DAY), 30000, 0,    5700.00, 35700.00, 'REGISTRADA'),
+  (3, 4, NULL, DATE_SUB(NOW(), INTERVAL 2  DAY), 16000, 0,    3040.00, 19040.00, 'REGISTRADA'),
+  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 1  DAY), 47000, 2000, 8550.00, 53550.00, 'REGISTRADA'),
+  (3, 5, NULL, NOW(),                             25000, 0,    4750.00, 29750.00, 'REGISTRADA');
+
+-- Renglones de esas ventas (producto y cantidad; precio_unitario del seed).
+-- id_venta 1..13 corresponden a las cabeceras anteriores (BD recién creada).
+-- (los subtotales de los renglones suman exactamente el subtotal de su venta)
+INSERT INTO venta_detalle (id_venta, id_producto, cantidad, precio_unitario, subtotal) VALUES
+  (1, 1, 1, 25000, 25000),                                             -- 25000
+  (2, 3, 1, 22000, 22000),                                             -- 22000
+  (3, 2, 2, 18000, 36000),                                             -- 36000
+  (4, 2, 1, 18000, 18000),                                             -- 18000
+  (5, 1, 2, 25000, 50000),                                             -- 50000
+  (6, 4, 1, 14000, 14000),                                             -- 14000
+  (7, 6, 2, 4000, 8000),                                               -- 8000
+  (8, 1, 1, 25000, 25000), (8, 6, 4, 4000, 16000),                     -- 41000
+  (9, 3, 1, 22000, 22000),                                             -- 22000
+  (10, 2, 1, 18000, 18000), (10, 6, 3, 4000, 12000),                   -- 30000
+  (11, 5, 1, 16000, 16000),                                            -- 16000
+  (12, 1, 1, 25000, 25000), (12, 3, 1, 22000, 22000),                  -- 47000
+  (13, 1, 1, 25000, 25000);                                            -- 25000

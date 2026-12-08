@@ -117,6 +117,8 @@ CREATE TABLE producto (
   id_categoria INT NOT NULL,
   precio_venta DECIMAL(12,2) NOT NULL,
   disponible BOOLEAN NOT NULL DEFAULT TRUE,
+  descripcion VARCHAR(255) NULL,
+  imagen_url VARCHAR(255) NULL,
   CONSTRAINT fk_producto_categoria FOREIGN KEY (id_categoria)
     REFERENCES categoria_producto(id_categoria) ON DELETE RESTRICT,
   CONSTRAINT chk_producto_precio CHECK (precio_venta > 0)
