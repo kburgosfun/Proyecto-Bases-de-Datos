@@ -92,13 +92,37 @@ END $$
 
 DELIMITER ;
 
+-- Función: unidades vendidas de un producto (en ventas registradas).
+DROP FUNCTION IF EXISTS fn_unidades_vendidas;
+DELIMITER $$
+CREATE FUNCTION fn_unidades_vendidas(p_id_producto INT)
+RETURNS INT
+DETERMINISTIC
+READS SQL DATA
+BEGIN
+  DECLARE v_u INT;
+  SELECT COALESCE(SUM(vd.cantidad), 0) INTO v_u
+    FROM venta_detalle vd
+    JOIN venta v ON v.id_venta = vd.id_venta
+   WHERE vd.id_producto = p_id_producto AND v.estado = 'REGISTRADA';
+  RETURN v_u;
+END $$
+DELIMITER ;
+
 -- Vista que usa las funciones: rentabilidad por producto.
+--   costo_receta   = costo de insumos por 1 unidad
+--   margen         = precio_venta - costo_receta (ganancia por unidad)
+--   unidades       = cuántas unidades se han vendido (histórico)
+--   ingreso_ventas = facturación histórica del producto (suma de subtotales, sin IVA)
+--   ganancia_estimada = margen * unidades vendidas
 CREATE OR REPLACE VIEW v_rentabilidad_producto AS
 SELECT p.id_producto,
        p.nombre,
        p.precio_venta,
-       fn_costo_receta(p.id_producto)        AS costo_receta,
-       fn_margen_producto(p.id_producto)     AS margen,
-       fn_total_vendido_producto(p.id_producto) AS ingreso_total
+       fn_costo_receta(p.id_producto)           AS costo_receta,
+       fn_margen_producto(p.id_producto)        AS margen,
+       fn_unidades_vendidas(p.id_producto)      AS unidades_vendidas,
+       fn_total_vendido_producto(p.id_producto) AS ingreso_ventas,
+       fn_margen_producto(p.id_producto) * fn_unidades_vendidas(p.id_producto) AS ganancia_estimada
   FROM producto p
- ORDER BY margen DESC;
+ ORDER BY ganancia_estimada DESC;

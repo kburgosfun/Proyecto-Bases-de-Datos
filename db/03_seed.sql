@@ -66,8 +66,9 @@ INSERT INTO mesa (id_mesa, nombre) VALUES
 
 -- Clientes de ejemplo
 INSERT INTO cliente (id_cliente, nombre, telefono) VALUES
-  (1, 'Cliente Ocasional', NULL),
-  (2, 'Juan Pérez', '3010001122');
+  (1, 'Juan Pérez',      '3010001122'),
+  (2, 'Laura Martínez',  '3115550011'),
+  (3, 'Andrés Gómez',    '3124448899');
 
 -- Categorías de producto
 INSERT INTO categoria_producto (id_categoria, nombre) VALUES
@@ -119,19 +120,21 @@ INSERT INTO receta_detalle (id_receta, id_insumo, cantidad) VALUES
 -- =====================================================================
 
 -- Cabeceras de venta repartidas en los últimos días (id_usuario 3 = cajero).
+-- Algunas se asocian a clientes registrados (1,2,3) y otras son anónimas (NULL),
+-- para poblar el reporte de "clientes más fieles".
 INSERT INTO venta (id_usuario, id_mesa, id_cliente, fecha, subtotal, descuento, iva, total, estado) VALUES
-  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 12 DAY), 25000, 0,    4750.00, 29750.00, 'REGISTRADA'),
-  (3, 2, NULL, DATE_SUB(NOW(), INTERVAL 12 DAY), 22000, 0,    4180.00, 26180.00, 'REGISTRADA'),
-  (3, 3, NULL, DATE_SUB(NOW(), INTERVAL 10 DAY), 36000, 2000, 6460.00, 40460.00, 'REGISTRADA'),
+  (3, 1, 1,    DATE_SUB(NOW(), INTERVAL 12 DAY), 25000, 0,    4750.00, 29750.00, 'REGISTRADA'),
+  (3, 2, 2,    DATE_SUB(NOW(), INTERVAL 12 DAY), 22000, 0,    4180.00, 26180.00, 'REGISTRADA'),
+  (3, 3, 1,    DATE_SUB(NOW(), INTERVAL 10 DAY), 36000, 2000, 6460.00, 40460.00, 'REGISTRADA'),
   (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 9  DAY), 18000, 0,    3420.00, 21420.00, 'REGISTRADA'),
-  (3, 4, NULL, DATE_SUB(NOW(), INTERVAL 8  DAY), 50000, 5000, 8550.00, 53550.00, 'REGISTRADA'),
-  (3, 2, NULL, DATE_SUB(NOW(), INTERVAL 7  DAY), 14000, 0,    2660.00, 16660.00, 'REGISTRADA'),
+  (3, 4, 3,    DATE_SUB(NOW(), INTERVAL 8  DAY), 50000, 5000, 8550.00, 53550.00, 'REGISTRADA'),
+  (3, 2, 2,    DATE_SUB(NOW(), INTERVAL 7  DAY), 14000, 0,    2660.00, 16660.00, 'REGISTRADA'),
   (3, 5, NULL, DATE_SUB(NOW(), INTERVAL 6  DAY), 8000,  0,    1520.00, 9520.00,  'REGISTRADA'),
-  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 5  DAY), 41000, 0,    7790.00, 48790.00, 'REGISTRADA'),
-  (3, 3, NULL, DATE_SUB(NOW(), INTERVAL 4  DAY), 22000, 0,    4180.00, 26180.00, 'REGISTRADA'),
-  (3, 2, NULL, DATE_SUB(NOW(), INTERVAL 3  DAY), 30000, 0,    5700.00, 35700.00, 'REGISTRADA'),
+  (3, 1, 1,    DATE_SUB(NOW(), INTERVAL 5  DAY), 41000, 0,    7790.00, 48790.00, 'REGISTRADA'),
+  (3, 3, 3,    DATE_SUB(NOW(), INTERVAL 4  DAY), 22000, 0,    4180.00, 26180.00, 'REGISTRADA'),
+  (3, 2, 2,    DATE_SUB(NOW(), INTERVAL 3  DAY), 30000, 0,    5700.00, 35700.00, 'REGISTRADA'),
   (3, 4, NULL, DATE_SUB(NOW(), INTERVAL 2  DAY), 16000, 0,    3040.00, 19040.00, 'REGISTRADA'),
-  (3, 1, NULL, DATE_SUB(NOW(), INTERVAL 1  DAY), 47000, 2000, 8550.00, 53550.00, 'REGISTRADA'),
+  (3, 1, 1,    DATE_SUB(NOW(), INTERVAL 1  DAY), 47000, 2000, 8550.00, 53550.00, 'REGISTRADA'),
   (3, 5, NULL, NOW(),                             25000, 0,    4750.00, 29750.00, 'REGISTRADA');
 
 -- Renglones de esas ventas (producto y cantidad; precio_unitario del seed).

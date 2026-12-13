@@ -16,20 +16,23 @@ async function listarProductos(req, res) {
 }
 
 async function crearProducto(req, res) {
-  const { nombre, id_categoria, precio_venta, disponible } = req.body || {};
+  const { nombre, id_categoria, precio_venta, disponible, descripcion, imagen_url } = req.body || {};
   if (!nombre || !id_categoria || precio_venta === undefined) {
     throw new AppError(400, 'nombre, id_categoria y precio_venta son obligatorios');
   }
   const r = await db.query(
-    `INSERT INTO producto (nombre, id_categoria, precio_venta, disponible) VALUES (?, ?, ?, ?)`,
-    [nombre, id_categoria, precio_venta, disponible === undefined ? 1 : (disponible ? 1 : 0)]);
+    `INSERT INTO producto (nombre, id_categoria, precio_venta, disponible, descripcion, imagen_url)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [nombre, id_categoria, precio_venta,
+     disponible === undefined ? 1 : (disponible ? 1 : 0),
+     descripcion || null, imagen_url || null]);
   res.status(201).json({ id_producto: r.insertId });
 }
 
 async function actualizarProducto(req, res) {
-  const { nombre, id_categoria, precio_venta, disponible } = req.body || {};
+  const { nombre, id_categoria, precio_venta, disponible, descripcion, imagen_url } = req.body || {};
   const sets = [], vals = [];
-  for (const [k, v] of Object.entries({ nombre, id_categoria, precio_venta })) {
+  for (const [k, v] of Object.entries({ nombre, id_categoria, precio_venta, descripcion, imagen_url })) {
     if (v !== undefined) { sets.push(`${k} = ?`); vals.push(v); }
   }
   if (disponible !== undefined) { sets.push('disponible = ?'); vals.push(disponible ? 1 : 0); }
@@ -40,10 +43,20 @@ async function actualizarProducto(req, res) {
   res.json({ ok: true });
 }
 
+// Elimina un producto vía sp_eliminar_producto: lo borra si no tiene ventas,
+// o lo desactiva (conservando el historial) si ya fue vendido.
 async function eliminarProducto(req, res) {
-  const r = await db.query(`DELETE FROM producto WHERE id_producto = ?`, [req.params.id]);
-  if (r.affectedRows === 0) throw new AppError(404, 'Producto no encontrado');
-  res.json({ ok: true });
+  const conn = await db.pool.getConnection();
+  try {
+    await conn.query(`CALL sp_eliminar_producto(?, @accion)`, [req.params.id]);
+    const [[row]] = await conn.query(`SELECT @accion AS accion`);
+    const mensaje = row.accion === 'ELIMINADO'
+      ? 'Producto eliminado correctamente.'
+      : 'El producto tiene ventas registradas, por lo que se desactivó (ya no aparece en el POS) para conservar el historial.';
+    res.json({ ok: true, accion: row.accion, mensaje });
+  } finally {
+    conn.release();
+  }
 }
 
 // ---- Recetas ----
@@ -53,8 +66,10 @@ async function obtenerReceta(req, res) {
   const receta = await db.query(`SELECT * FROM receta WHERE id_producto = ?`, [idProducto]);
   if (!receta.length) return res.json({ id_producto: Number(idProducto), renglones: [] });
   const renglones = await db.query(
-    `SELECT rd.id_insumo, i.nombre AS insumo, rd.cantidad
-       FROM receta_detalle rd JOIN insumo i ON i.id_insumo = rd.id_insumo
+    `SELECT rd.id_insumo, i.nombre AS insumo, um.abreviatura AS unidad, rd.cantidad
+       FROM receta_detalle rd
+       JOIN insumo i ON i.id_insumo = rd.id_insumo
+       JOIN unidad_medida um ON um.id_unidad = i.id_unidad
       WHERE rd.id_receta = ?`, [receta[0].id_receta]);
   res.json({ id_producto: Number(idProducto), id_receta: receta[0].id_receta, renglones });
 }

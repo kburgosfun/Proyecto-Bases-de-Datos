@@ -183,6 +183,8 @@ button.secundario { background: var(--gris-100); color: var(--gris-700); border:
 button.secundario:hover { background: var(--gris-200); }
 button.exito { background: var(--exito); }
 button.exito:hover { background: #15803d; }
+button.peligro { background: #fff; color: var(--alerta); border: 1px solid #f3c0bc; }
+button.peligro:hover { background: var(--alerta-50); }
 
 .row { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 .error { color: var(--alerta); background: var(--alerta-50); padding: .5rem .75rem; border-radius: 8px; border: 1px solid #fecaca; }
@@ -212,13 +214,16 @@ button.exito:hover { background: #15803d; }
 /* ----------------- POS ----------------- */
 .pos-grid { display: grid; grid-template-columns: 1fr 380px; gap: 1.25rem; align-items: start; }
 .producto-btn {
-  display: flex; flex-direction: column; align-items: flex-start; gap: .25rem;
+  display: flex; flex-direction: column; align-items: stretch; gap: .25rem;
   background: #fff; border: 1px solid var(--gris-200); border-radius: 10px;
-  padding: .8rem; color: var(--texto); width: 100%; text-align: left;
+  padding: .5rem; color: var(--texto); width: 100%; text-align: left; overflow: hidden;
 }
 .producto-btn:hover { border-color: var(--primario); background: var(--primario-50); }
-.producto-btn .emoji { font-size: 1.6rem; }
-.producto-btn .nom { font-weight: 600; font-size: .85rem; }
+.producto-btn .producto-img { display: block; width: 100%; aspect-ratio: 4/3; border-radius: 8px;
+  overflow: hidden; background: var(--gris-100); }
+.producto-btn .producto-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.producto-btn .producto-img-ph { width: 100%; height: 100%; display: grid; place-items: center; font-size: 2rem; }
+.producto-btn .nom { font-weight: 600; font-size: .85rem; margin-top: .3rem; }
 .producto-btn .precio { color: var(--primario); font-weight: 700; }
 .grid-productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: .7rem; }
 .ticket-ok { background: var(--exito-50); border: 1px solid #bbf7d0; color: #15803d; border-radius: 10px; padding: .8rem; margin-top: .8rem; }
@@ -265,3 +270,15 @@ button.exito:hover { background: #15803d; }
 
 /* Realces cálidos en tarjetas de métricas: variedad de color por tarjeta */
 .card h3 { color: var(--primario-600); }
+
+/* ----------------- Buscador de cliente (POS) ----------------- */
+.cliente-lista { border: 1px solid var(--gris-200); border-radius: 8px; margin-top: .3rem;
+  max-height: 180px; overflow-y: auto; background: #fff; }
+.cliente-item { display: block; width: 100%; text-align: left; background: #fff; color: var(--texto);
+  border: 0; border-bottom: 1px solid var(--gris-100); padding: .5rem .7rem; font-weight: 500; border-radius: 0; }
+.cliente-item:hover { background: var(--primario-50); }
+.cliente-item.vacio { color: var(--gris-500); cursor: default; }
+.cliente-sel { display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+  background: var(--exito-50); color: var(--exito); border: 1px solid #bbf7d0;
+  border-radius: 8px; padding: .5rem .7rem; font-weight: 600; }
+.cliente-sel button { padding: .25rem .6rem; font-size: .78rem; }

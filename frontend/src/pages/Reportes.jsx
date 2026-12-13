@@ -11,6 +11,21 @@ const money = (n) => '$' + Number(n || 0).toLocaleString('es-CO', { minimumFract
 // Paleta cálida para las gráficas (terracota, oliva, ámbar, dorado…)
 const COLORES = ['#c2410c', '#4d7c3a', '#b45309', '#d9a441', '#9a3412', '#a16207', '#7c2d12'];
 
+// Extrae solo la parte de fecha (YYYY-MM-DD o YYYY-MM) de un periodo que puede
+// venir como "2026-12-08T00:00:00.000Z" o "2026-12".
+function soloFecha(periodo) {
+  if (!periodo) return '';
+  const s = String(periodo);
+  return s.includes('T') ? s.slice(0, 10) : s;
+}
+// Eje X: formato corto AAAA/MM/DD (o AAAA/MM si es por mes).
+const fmtEje = (periodo) => soloFecha(periodo).replace(/-/g, '/');
+// Tooltip (hover): muestra la fecha completa legible.
+const fmtTooltip = (periodo) => {
+  const f = soloFecha(periodo);
+  return f.length === 7 ? `Mes ${f.replace('-', '/')}` : `Fecha ${f.replace(/-/g, '/')}`;
+};
+
 export default function Reportes() {
   const { usuario } = useAuth();
   const puedeExportar = usuario?.rol === ROLES.ADMIN || usuario?.rol === ROLES.GERENTE;
@@ -20,6 +35,7 @@ export default function Reportes() {
   const [serie, setSerie] = useState({ agrupacion: 'dia', filas: [] });
   const [porCategoria, setPorCategoria] = useState([]);
   const [topProductos, setTopProductos] = useState([]);
+  const [clientesFieles, setClientesFieles] = useState([]);
   const [desde, setDesde] = useState('');
   const [hasta, setHasta] = useState('');
   const [rango, setRango] = useState('14'); // '7' | '14' | '30' | 'mes' | 'anio' | 'custom'
@@ -60,8 +76,9 @@ export default function Reportes() {
       setSerie(await api.get(`/graficas/ventas-por-dia?${paramsGrafica()}`));
       setPorCategoria(await api.get('/graficas/ingreso-por-categoria'));
       setTopProductos(await api.get('/graficas/top-productos'));
+      if (puedeExportar) setClientesFieles(await api.get('/reportes/clientes-fieles'));
     } catch (e) { setError(e.message); }
-  }, [rango, desde, hasta]);
+  }, [rango, desde, hasta, puedeExportar]);
 
   useEffect(() => { cargarGraficas(); }, [cargarGraficas]);
   useEffect(() => { cargarVentas(1); }, [cargarVentas]);
@@ -114,10 +131,10 @@ export default function Reportes() {
           <ResponsiveContainer width="100%" height={260}>
             <LineChart data={serie.filas} margin={{ top: 10, right: 20, bottom: 0, left: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--gris-200)" />
-              <XAxis dataKey="periodo" tick={{ fontSize: 11 }}
-                     tickFormatter={(d) => serie.agrupacion === 'mes' ? (d || '') : (d || '').slice(5)} />
+              <XAxis dataKey="periodo" tick={{ fontSize: 11 }} tickFormatter={fmtEje} />
               <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip formatter={(v, n) => n === 'Ingreso' ? money(v) : v} />
+              <Tooltip formatter={(v, n) => n === 'Ingreso' ? money(v) : v}
+                       labelFormatter={fmtTooltip} />
               <Legend />
               <Line type="monotone" dataKey="total" name="Ingreso" stroke="#c2410c" strokeWidth={2.5} dot={{ r: 3 }} />
               <Line type="monotone" dataKey="num_ventas" name="N.º ventas" stroke="#4d7c3a" strokeWidth={2.5} dot={{ r: 3 }} />
@@ -151,6 +168,29 @@ export default function Reportes() {
           </BarChart>
         </ResponsiveContainer>
       </div>
+
+      {puedeExportar && (
+        <div className="card">
+          <h3>Clientes más fieles</h3>
+          {clientesFieles.length === 0
+            ? <p style={{ color: 'var(--gris-500)' }}>Aún no hay ventas asociadas a clientes registrados.</p>
+            : (
+              <table>
+                <thead><tr><th>Cliente</th><th>Teléfono</th><th className="num">Compras</th><th className="num">Total gastado</th></tr></thead>
+                <tbody>
+                  {clientesFieles.map((c) => (
+                    <tr key={c.id_cliente}>
+                      <td>{c.nombre}</td>
+                      <td>{c.telefono || '—'}</td>
+                      <td className="num">{c.num_compras}</td>
+                      <td className="dinero">{money(c.total_gastado)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+        </div>
+      )}
 
       {/* Tabla de ventas con filtro por rango, paginación y acciones */}
       <div className="card">

@@ -226,6 +226,56 @@ BEGIN
   COMMIT;
 END$$
 
+-- =====================================================================
+-- PROCEDIMIENTO: sp_eliminar_producto
+-- Elimina un producto de forma segura:
+--  - Si NO tiene ventas asociadas: borra su receta (detalle + cabecera) y el
+--    producto físicamente.
+--  - Si SÍ tiene ventas: no se puede borrar (rompería el historial), así que
+--    lo marca como no disponible (borrado lógico).
+-- Devuelve en p_accion: 'ELIMINADO' o 'DESACTIVADO'.
+-- =====================================================================
+CREATE PROCEDURE sp_eliminar_producto(
+  IN  p_id_producto INT,
+  OUT p_accion      VARCHAR(20)
+)
+BEGIN
+  DECLARE v_existe INT;
+  DECLARE v_ventas INT;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;
+    RESIGNAL;
+  END;
+
+  START TRANSACTION;
+
+    SELECT COUNT(*) INTO v_existe FROM producto WHERE id_producto = p_id_producto;
+    IF v_existe = 0 THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'El producto no existe';
+    END IF;
+
+    SELECT COUNT(*) INTO v_ventas
+      FROM venta_detalle WHERE id_producto = p_id_producto;
+
+    IF v_ventas > 0 THEN
+      -- Tiene historial de ventas: no se borra, se desactiva.
+      UPDATE producto SET disponible = FALSE WHERE id_producto = p_id_producto;
+      SET p_accion = 'DESACTIVADO';
+    ELSE
+      -- Sin ventas: se elimina junto con su receta.
+      DELETE rd FROM receta_detalle rd
+        JOIN receta r ON r.id_receta = rd.id_receta
+       WHERE r.id_producto = p_id_producto;
+      DELETE FROM receta WHERE id_producto = p_id_producto;
+      DELETE FROM producto WHERE id_producto = p_id_producto;
+      SET p_accion = 'ELIMINADO';
+    END IF;
+
+  COMMIT;
+END$$
+
 DELIMITER ;
 
 -- =====================================================================

@@ -15,6 +15,7 @@ describe('Productos', () => {
     });
     render(<Productos />);
     await waitFor(() => expect(screen.getByText('Pizza Margarita')).toBeInTheDocument());
-    expect(screen.getByText('25000')).toBeInTheDocument();
+    // el precio ahora se muestra formateado como moneda ($25.000)
+    expect(screen.getByText(/25\.000/)).toBeInTheDocument();
   });
 });

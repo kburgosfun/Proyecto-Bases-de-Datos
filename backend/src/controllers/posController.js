@@ -155,14 +155,37 @@ async function exportarVentasCsv(req, res) {
 }
 
 // ---- Clientes ----
+// ?buscar=texto filtra por nombre o teléfono (en SQL con LIKE); limita resultados.
 async function listarClientes(req, res) {
-  res.json(await db.query(`SELECT * FROM cliente ORDER BY nombre`));
+  const { buscar } = req.query;
+  if (buscar && buscar.trim()) {
+    const like = `%${buscar.trim()}%`;
+    return res.json(await db.query(
+      `SELECT * FROM cliente WHERE nombre LIKE ? OR telefono LIKE ? ORDER BY nombre LIMIT 20`,
+      [like, like]));
+  }
+  // sin término de búsqueda: solo los primeros 20 (evita traer miles)
+  res.json(await db.query(`SELECT * FROM cliente ORDER BY nombre LIMIT 20`));
 }
 async function crearCliente(req, res) {
   const { nombre, telefono } = req.body || {};
   if (!nombre) throw new AppError(400, 'El nombre del cliente es obligatorio');
   const r = await db.query(`INSERT INTO cliente (nombre, telefono) VALUES (?, ?)`, [nombre, telefono || null]);
   res.status(201).json({ id_cliente: r.insertId });
+}
+
+// Clientes más fieles: los que más han comprado (por total y por número de visitas).
+// Demuestra JOIN + GROUP BY + agregación + ORDER BY.
+async function clientesFieles(req, res) {
+  res.json(await db.query(
+    `SELECT c.id_cliente, c.nombre, c.telefono,
+            COUNT(v.id_venta)          AS num_compras,
+            COALESCE(SUM(v.total), 0)  AS total_gastado
+       FROM cliente c
+       JOIN venta v ON v.id_cliente = c.id_cliente AND v.estado = 'REGISTRADA'
+      GROUP BY c.id_cliente, c.nombre, c.telefono
+      ORDER BY total_gastado DESC, num_compras DESC
+      LIMIT 10`));
 }
 
 // Menú con imágenes (público para roles autenticados).
@@ -202,5 +225,5 @@ module.exports = {
   registrarVenta, detalleVenta, ventasDia, productosMasVendidos, listarMesas,
   anularVenta, listarVentas,
   graficaVentasPorDia, graficaIngresoPorCategoria, graficaTopProductos, rentabilidad,
-  exportarVentasCsv, listarClientes, crearCliente, menu,
+  exportarVentasCsv, listarClientes, crearCliente, clientesFieles, menu,
 };

@@ -37,6 +37,11 @@ services:
       DB_USER: root
       DB_PASSWORD: root
       DB_NAME: inventario_pos
+      # Carpeta donde el backend guarda las imágenes subidas (compartida con el frontend)
+      UPLOAD_DIR: /uploads/platos
+    volumes:
+      # Carpeta de imágenes compartida con el host y el frontend
+      - ./frontend/public/platos:/uploads/platos
     ports:
       - "3001:3001"
 
@@ -49,6 +54,9 @@ services:
     environment:
       # Dentro de la red de Docker el backend es accesible por su nombre de servicio
       BACKEND_URL: http://backend:3001
+    volumes:
+      # Las imágenes subidas aparecen aquí para que Vite las sirva
+      - ./frontend/public/platos:/app/public/platos
     ports:
       - "5173:5173"
 

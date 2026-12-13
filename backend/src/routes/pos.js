@@ -17,6 +17,7 @@ router.get('/mesas', requireRole(ADMIN, GERENTE, CAJERO), h(c.listarMesas));
 // Clientes
 router.get('/clientes', requireRole(ADMIN, GERENTE, CAJERO), h(c.listarClientes));
 router.post('/clientes', requireRole(ADMIN, CAJERO), h(c.crearCliente));
+router.get('/reportes/clientes-fieles', requireRole(ADMIN, GERENTE), h(c.clientesFieles));
 
 // Menú (con imágenes)
 router.get('/menu', requireRole(ADMIN, GERENTE, CAJERO), h(c.menu));
