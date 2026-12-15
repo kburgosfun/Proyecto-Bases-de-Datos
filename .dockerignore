@@ -1,0 +1,5 @@
+**/node_modules
+.git
+*.docx
+docs_img
+.env
